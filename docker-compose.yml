@@ -1,0 +1,15 @@
+services:
+  supportai:
+    image: pgvector/pgvector:pg16
+    container_name: supportAi
+    environment:
+      POSTGRES_DB: supportai
+      POSTGRES_USER: AMRP
+      POSTGRES_PASSWORD: T0n1876esp
+    ports:
+      - "5432:5432"
+    volumes:
+    - "supportai-data:/var/lib/postgresql/data"
+volumes:
+    supportai-data:
+
