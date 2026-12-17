@@ -1,3 +1,27 @@
+# ============================================================
+# application.yaml - Configuracion COMUN a todos los perfiles
+#
+# @author Antonio Manuel Rodriguez Palenzuela
+# @version 1.0
+# @date 17/12/2026
+#
+# Spring carga siempre este fichero y luego, encima, el del
+# perfil activo (application-dev.yml o application-test.yml).
+# Si una propiedad esta en los dos, gana la del perfil.
+# ============================================================
+
 spring:
   application:
-    name: Support-IA
+    name: supportai
+
+  # Perfil que se usa si no digo otro al arrancar
+  profiles:
+    active: dev
+
+  jpa:
+    # Buena practica: no dejar la conexion a la BD abierta mientras se pinta la vista
+    open-in-view: false
+    hibernate:
+      # Hibernate NO crea tablas, solo comprueba que coinciden con las entidades.
+      # Las tablas las crea Flyway con los scripts de src/main/resources/db/migration
+      ddl-auto: validate
