@@ -1,0 +1,25 @@
+name: Antonio Manuel Rodriguez Palenzuela  # Nombre que verás en la pestaña Actions
+
+on:
+  push:
+    branches: [ main ]     # Rama principal (la que se sube a GitHub)
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest   # Máquina Linux de GitHub
+
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Instalar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'   # La version que uso en mi PC (y en GitHub Actions) es Java 25
+          cache: maven
+
+      - name: Compilar y pasar los tests
+        run: mvn clean compile test     #Commando para compilar y pasar los tests
