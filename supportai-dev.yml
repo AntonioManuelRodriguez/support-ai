@@ -1,0 +1,28 @@
+spring:
+  datasource:
+    url: pgvector/pgvector:pg165432:5432
+    username: supportai
+    password: username1234@esp
+
+
+    jpa:
+      show-sql: true
+
+
+    ai:
+      ollama:
+        base-url: http://localhost:11434
+        chat:
+          options:
+            model: llama3.2
+        embedding:
+          options:
+            model: nomic-embed-text
+      vectorstore:
+        pgvector:
+          initialize-schema: true      # Crea la tabla de vectores si no existe
+          dimensions: 768              # Tamaño de los vectores de nomic-embed-text
+          distance-type: COSINE_DISTANCE
+          logging:
+            level:
+              es.amrp.supportai: DEBUG
