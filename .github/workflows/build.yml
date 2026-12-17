@@ -1,25 +1,65 @@
-name: Antonio Manuel Rodriguez Palenzuela  # Nombre que verás en la pestaña Actions
+# ============================================================
+# build.yml - Integracion continua (CI) de SupportAI
+#
+# @author Antonio Manuel Rodriguez Palenzuela
+# @version 1.0
+# @date 17/12/2026
+#
+# GitHub ejecuta esto en un ordenador suyo cada vez que subo
+# codigo: descarga el proyecto, instala Java, levanta una base
+# de datos y comprueba que compila y que los tests pasan.
+# ============================================================
 
+# Nombre que sale en la pestaña Actions y en las pull requests
+name: Build
+
+# CUANDO se ejecuta
 on:
   push:
-    branches: [ main ]     # Rama principal (la que se sube a GitHub)
+    # Al subir a main o a mis ramas de trabajo (feature/... y fix/...)
+    branches: [ main, 'feature/**', 'fix/**' ]
   pull_request:
+    # Al abrir o actualizar una pull request que quiere entrar en main
     branches: [ main ]
 
 jobs:
   build:
-    runs-on: ubuntu-latest   # Máquina Linux de GitHub
+    # Maquina Linux que pone GitHub
+    runs-on: ubuntu-latest
+
+    # Contenedores que GitHub arranca ANTES de los pasos (como mi docker-compose).
+    # Hace falta porque el test contextLoads arranca la app y la app necesita PostgreSQL.
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        # Mismos datos que en docker-compose.yml y en application-test.yml
+        env:
+          POSTGRES_DB: supportai
+          POSTGRES_USER: supportai
+          POSTGRES_PASSWORD: supportai_dev
+        # Abro el 5432 para que la app lo encuentre en localhost:5432
+        ports:
+          - 5432:5432
+        # Espera a que PostgreSQL este listo antes de seguir con los pasos
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
 
     steps:
+      # 1. Descarga el codigo del repositorio
       - name: Descargar el código
         uses: actions/checkout@v4
 
-      - name: Instalar Java
+      # 2. Instala Java 25 (la misma version que uso en mi PC)
+      - name: Instalar Java 25
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '25'   # La version que uso en mi PC (y en GitHub Actions) es Java 25
-          cache: maven
+          java-version: '25'
+          cache: maven   # Guarda las dependencias para que las siguientes veces vaya mas rapido
 
+      # 3. Compila y pasa los tests con el Maven Wrapper ("verify" hace las dos cosas)
       - name: Compilar y pasar los tests
-        run: mvn clean compile test     #Commando para compilar y pasar los tests
+        run: ./mvnw -B verify   # -B = modo sin preguntas, para que los logs salgan limpios
