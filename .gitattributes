@@ -1,0 +1,6 @@
+# Todos los ficheros de texto con saltos de linea LF (estilo Linux),
+# asi no da problemas trabajar en Windows y en Omarchy
+* text=auto eol=lf
+/mvnw text eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf

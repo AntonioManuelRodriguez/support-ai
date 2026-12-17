@@ -1,0 +1,43 @@
+# ============================================================
+# application-dev.yml - Perfil de DESARROLLO (mi PC)
+#
+# @author Antonio Manuel Rodriguez Palenzuela
+# @version 1.0
+# @date 17/12/2026
+#
+# Se usa cuando el perfil activo es "dev". Se conecta al
+# PostgreSQL de Docker y al Ollama instalado en mi ordenador.
+# ============================================================
+
+spring:
+  # Conexion a la base de datos (los datos del docker-compose.yml)
+  datasource:
+    url: jdbc:postgresql://localhost:5432/supportai
+    username: supportai
+    # Usa la variable de entorno DB_PASSWORD y, si no existe, "supportai_dev"
+    password: ${DB_PASSWORD:supportai_dev}
+
+  jpa:
+    # En desarrollo quiero ver las consultas SQL en la consola
+    show-sql: true
+
+  ai:
+    ollama:
+      # Direccion donde escucha Ollama en mi PC
+      base-url: http://localhost:11434
+      chat:
+        # Modelo que contesta a los clientes
+        model: llama3.2
+      embedding:
+        # Modelo que convierte el texto en vectores (embeddings)
+        model: nomic-embed-text
+    vectorstore:
+      pgvector:
+        initialize-schema: true          # Crea la tabla de vectores si no existe
+        dimensions: 768                  # Tamano de los vectores de nomic-embed-text
+        distance-type: COSINE_DISTANCE   # Forma de medir lo "parecidos" que son dos textos
+
+# Logs: en desarrollo, mucho detalle de MI codigo
+logging:
+  level:
+    es.amrp.supportai: DEBUG
